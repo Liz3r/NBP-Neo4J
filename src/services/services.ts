@@ -1,10 +1,9 @@
-import { URL } from "../environment/env";
 import { User } from "../models/User";
 import { movie } from "../models/movie";
 
 export function registerUser(username: string | undefined, email: string | undefined, password: string | undefined):Promise<Response>{
-
-    return fetch(`${URL}/register/${username}/${email}/${password}`, {
+    
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/register/${username}/${email}/${password}`, {
         method: 'POST',
         credentials: 'include'
     });
@@ -13,7 +12,7 @@ export function registerUser(username: string | undefined, email: string | undef
 
 export function loginUser( email: string | undefined, password: string | undefined):Promise<Response>{
 
-    return fetch(`${URL}/login/${email}/${password}`, {
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/login/${email}/${password}`, {
         method: 'GET',
         credentials: 'include'
     });
@@ -22,7 +21,7 @@ export function loginUser( email: string | undefined, password: string | undefin
 
 export function addMovie(movieObj: movie){
 
-    return fetch(`${URL}/addMovie`, {
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/addMovie`, {
         headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json'
@@ -35,7 +34,7 @@ export function addMovie(movieObj: movie){
 
 export function searchMovies(input: string){
 
-    return fetch(`${URL}/getMoviesBySearch/${input}`, {
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/getMoviesBySearch/${input}`, {
         method: 'GET',
         credentials: 'include'
     }).then(async res=>{
@@ -46,7 +45,7 @@ export function searchMovies(input: string){
 }
 
 export function getMovieDetails(id: string){
-    return fetch(`${URL}/getMovieDetails/${id}`, {
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/getMovieDetails/${id}`, {
         method: 'GET',
         credentials: 'include'
     }).then(res => {
@@ -58,7 +57,7 @@ export function getMovieDetails(id: string){
 
 export function rateMovie(id: string, rating: number){
     if(id !== ''){
-        return fetch(`${URL}/rateMovie/${id}/${rating}`, {
+        return fetch(`${process.env.REACT_APP_SERVER_URL}/rateMovie/${id}/${rating}`, {
             method: 'PUT',
             credentials: "include"
             }).then(res=>{
@@ -71,7 +70,7 @@ export function rateMovie(id: string, rating: number){
 
 export function getMoviesByDirector(director: string){
     if(director != ''){
-        return fetch(`${URL}/getMoviesByDirector/${director}`, {
+        return fetch(`${process.env.REACT_APP_SERVER_URL}/getMoviesByDirector/${director}`, {
             method: 'GET',
             credentials: "include"
         }).then(res=>{
@@ -86,7 +85,7 @@ export function getMoviesByDirector(director: string){
 
 export function getMoviesWithActor(actor: string){
     if(actor != ''){
-        return fetch(`${URL}/getMoviesWithActor/${actor}`, {
+        return fetch(`${process.env.REACT_APP_SERVER_URL}/getMoviesWithActor/${actor}`, {
             method: 'GET',
             credentials: "include"
         }).then(res=>{
@@ -100,7 +99,7 @@ export function getMoviesWithActor(actor: string){
 }
 
 export function getMovies(){
-    return fetch(`${URL}/getMovies`, {
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/getMovies`, {
         method: 'GET',
         credentials: 'include'
     }).then(res=>{
@@ -111,7 +110,7 @@ export function getMovies(){
 }
 
 export function getRecommendedMovies(){
-    return fetch(`${URL}/getRecommendedMovies`, {
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/getRecommendedMovies`, {
         method: 'GET',
         credentials: 'include'
     }).then(res=>{

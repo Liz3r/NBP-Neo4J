@@ -11,23 +11,27 @@ function Movies({ movie, setMovieDetails }: { movie:movie, setMovieDetails: (md:
     function showDetails(id: string){
         
         getMovieDetails(id).then((data:{movie: movie, userRated: boolean, userRating: number})=>{
-            // console.log(('id' in data.movie),
-            // ('title' in data.movie),
-            // ('year' in data.movie),
-            // ('genre' in data.movie),
-            // ('rating' in data.movie),
-            // ('imgSource' in data.movie),
-            // ('description' in data.movie),
-            // ('userRated' in data));
 
-            if(('id' in data.movie) && data.movie.id !== '' &&
-            ('title' in data.movie) && data.movie.title !== '' &&
-            ('year' in data.movie) && data.movie.year !== '' &&
-            ('genre' in data.movie) && data.movie.genre !== '' &&
-            ('rating' in data.movie) && data.movie.rating !== '' &&
-            ('imgSource' in data.movie) && data.movie.imgSource !== '' &&
-            ('description' in data.movie) && data.movie.description !== '' &&
-            ('userRated' in data))
+            const requiredMovieFields: (keyof Movie)[] = [
+                'id',
+                'title',
+                'year',
+                'genre',
+                'rating',
+                'imgSource',
+                'description'
+            ];
+
+            const isValid =
+                requiredMovieFields.every(key =>
+                    key in data.movie &&
+                    data.movie[key] !== undefined &&
+                    data.movie[key] !== null &&
+                    data.movie[key] !== ''
+                ) &&
+                'userRated' in data;
+
+            if(isValid)
             {
                 setMovieDetails(data);
             }

@@ -138,7 +138,15 @@ function Main({loggedUsername, resetLoggedUsername, setIsLoggedIn}: {loggedUsern
         </div>
 
         <div className='movies-div'>
-            {moviesList?.map((m) => <Movie movie={m} setMovieDetails={(md: null | {movie: movie, userRated: boolean, userRating: number})=>{window.scrollTo(0,0);blockScroll();setMovieDetails(md);}} key={m.title}/>)}
+            {moviesList?.map((m) => 
+                <Movie movie={m} setMovieDetails={
+                    (md: null | {movie: movie, userRated: boolean, userRating: number})=>{
+                        window.scrollTo(0,0);
+                        blockScroll();
+                        setMovieDetails(md);
+                        }} 
+                    key={m.title}/>
+                )}
          </div>
     </>
     );

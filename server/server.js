@@ -10,7 +10,6 @@ const request = require('request');
 
 
 const app = express();
-const port = 3001;
 
 app.use(cors({
     origin: 'http://localhost:3000',
@@ -22,7 +21,13 @@ app.use(bodyParser.urlencoded({
 }));
 app.use(bodyParser.json());
 
-const driver = neo4j.driver('bolt://localhost', neo4j.auth.basic('neo4j', '7946138520'));
+const driver = neo4j.driver(
+    process.env.NEO4J_URI, 
+    neo4j.auth.basic(
+        process.env.NEO4J_USER, 
+        process.env.NEO4J_PASSWORD
+    )
+);
 
 
 app.post('/register/:username/:email/:password', async (req, res) =>{
@@ -91,13 +96,10 @@ app.get("/getMovieDetails/:id", verifyToken, async (req,res) =>{
     const movieId = req.params.id;
     const userId = req.userId;
 
-    //return data
     var ratingRelationExists;
     var rating;
 
     const session = driver.session();
-
-    //match (m:Movie) where elementId(m)='${movieId}' match (u:User) where elementId(u)='${userId}' return m,u;
     const userExistsResult = await session.run(`return exists{match (u:User) where elementId(u)="${userId}"};`);
     
     const userExists = userExistsResult.records[0].get(0);
@@ -116,7 +118,6 @@ app.get("/getMovieDetails/:id", verifyToken, async (req,res) =>{
         return;
     }
 
-    //sastavljanje movie objekta
     const movie = {...movieResult.records[0].get(0).properties, id: movieResult.records[0].get(0).elementId, director: movieResult.records[0].get(1), actors: movieResult.records[0].get(2)};
 
     const relationTypeExistsResult = await session.run(`return exists{ ()-[r:RATED]->()};`);
@@ -136,17 +137,11 @@ app.get("/getMovieDetails/:id", verifyToken, async (req,res) =>{
         }else{
             ratingRelationExists = true;
             rating = relation.properties.rating;
-            //console.log(relation.properties.rating);
         }
         
     }
-
-    //vraca se movie details objekat (movie objekat + info o rejtingu korisnika)
     res.status(200).send({movie: movie, userRated: ratingRelationExists, userRating: rating});
-
-    //const userRatedMovieRelationExistsResult = await session.run(`match (m:Movie) where elementId(m)='${movieId}' match (u:User) where elementId(u)='${userId}' return exists((u)-[:Rated]->(m));`);
-    //dodaje novi rating: match (m:Movie) where elementId(m)='${movieId}' match (u:User) where elementId(u)='${userId}' merge (u)-[r:Rated {rating: ...}]->(m) return u,r,m;
-
+    
     session.close();
 })
 
@@ -254,30 +249,25 @@ app.get("/getMovies", verifyToken, async (req,res)=>{
     res.status(200).send(moviesList);
 })
 
-app.get("/getRecommendedMovies", verifyToken, async (req,res) => {
 
-    //pribavlja sve korisnike koji su ocenili iste filmove kao i korisnik koji poziva f-ju i vraca listu u formatu:
-    // (ime korisnika koji je ocenio isti film, razlika u oceni izmedju tog korisnika i korisnika koji je pozvao f-ju)
-    // ovako za svaku relaciju tj. pattern (takav da su i korisnik trazilac i drugi korisnik ocenili isti film)
+app.get("/getRecommendedMovies", verifyToken, async (req,res) => {
     
     const userId = req.userId;
 
     const session = driver.session();
 
-    const similarUsersResult = await session.run(`match (u:User) where elementId(u)="${userId}" match (u)-[r1:RATED]->(m:Movie)<-[r2:RATED]-(otherUser:User) return otherUser.username, TOFLOAT(abs(r1.rating - r2.rating));`);
+    const enoughUsers = await session.run(`match (u:User) limit 2 return count(u) > 1 as userCount;`);
+    if(!enoughUsers.records[0].get(0)) return;
 
-    if(similarUsersResult.records[0].get(0) == undefined){
+    const similarUsersResult = await session.run(`match (u:User) where elementId(u)="${userId}" match (u)-[r1:RATED]->(m:Movie)<-[r2:RATED]-(otherUser:User) return otherUser.username, TOFLOAT(abs(r1.rating - r2.rating));`);
+    if(similarUsersResult.length > 0 && similarUsersResult.records[0].get(0) == undefined){
         res.status(404).send({message: "No similar users found"});
         return;
     }
-    // similarUsersResult.records.forEach(record=>{
-    //     console.log(record.get(0), record.get(1));
-    // })
 
     const map = similarUsersResult.records
     .map((record)=> {return {username: record.get(0), ratingDiff: record.get(1)}})
     .reduce((mapping, record) => {
-        
         if(mapping[record.username]){
             mapping[record.username] = { 
                 ratingDiffSum: mapping[record.username].ratingDiffSum += record.ratingDiff, 
@@ -288,24 +278,12 @@ app.get("/getRecommendedMovies", verifyToken, async (req,res) => {
         return mapping;
     },{});
 
-    //u map se na kraju nalazi rezultat oblika:
-        // {
-        //     korisnik3: { ratingDiffSum: 2.5, relationsCount: 4 },
-        //     korisnik4: { ratingDiffSum: 2, relationsCount: 1 },
-        //     ...
-        // }
     const scoreList = [];
 
     for(let k in map){
         scoreList.push({username: k, score: ((map[k].ratingDiffSum/map[k].relationsCount) + (0.2*map[k].relationsCount))});
     }
-    //rezultat je lista oblika:
-    //   [
-    //    { username: 'korisnik3', score: 1.425 },
-    //    { username: 'korisnik4', score: 2.2 }
-    //   ]
 
-    //sortiranje liste (najmanji score - najslicniji korisnik)
     scoreList.sort((a,b)=> a.score - b.score);
 
     let index = 0;
@@ -317,8 +295,8 @@ app.get("/getRecommendedMovies", verifyToken, async (req,res) => {
         const res = await session.run(`
         match (u:User) where elementId(u)='${userId}' 
         match (u2:User {username: '${name}'}) match (m:Movie) where not (u)-[:RATED]->(m) 
-        match (u2)-[r:RATED]->(m) where r.rating > 6 return m;`); //vraca filmove koje su slicni korisnici gledali a korisnik trazilac nije gledao (da su ih pritom korisnici ocenili sa 6.0+ )
-        
+        match (u2)-[r:RATED]->(m) where r.rating > 6 return m;`);
+
         res.records.forEach(record => {
         
             const movie = {
@@ -347,7 +325,6 @@ app.put("/rateMovie/:movieId/:rating", verifyToken, async (req,res) => {
     const session = driver.session();
 
     const userExistsResult = await session.run(`match (u:User) where elementId(u) = "${userId}" return u;`);
-    //console.log(userExistsResult.records[0].get(0));
     if(userExistsResult.records[0].get(0) == undefined){
         res.status(404).send({message: 'User not found'});
     }
@@ -373,19 +350,27 @@ app.put("/rateMovie/:movieId/:rating", verifyToken, async (req,res) => {
 app.post("/addMovie", verifyToken, async (req,res)=>{
     console.log(req.body);
 
-    // merge (d:director {name: "Masaki Kobayashi"}) merge (a1:actor {name:"Toshiro Mifune"}) merge (a2:actor {name:"Yoko Tsukasa"}) merge (a3:actor {name:"Go Kato"}) merge (d)-[:directed]->(m)-[:directed_by]->(d) merge (a1)-[:acted_in]->(m)-[:has_actor]->(a1) merge (a2)-[:acted_in]->(m)-[:has_actor]->(a2) merge (a3)-[:acted_in]->(m)-[:has_actor]->(a3) return m,d,a1,a2,a3;
     var title, year, genre, rating, imgSource, description, director, actors;
     var actorsList;
 
-    if( req.body.title && req.body.title != '' &&
-        req.body.year && req.body.year != '' &&
-        req.body.genre && req.body.genre != '' &&
-        req.body.rating && req.body.rating != '' &&
-        req.body.imgSource && req.body.imgSource != '' &&
-        req.body.description && req.body.description != '' &&
-        req.body.director && req.body.director != '' &&
-        req.body.actors && req.body.actors != ''){ 
+    const requiredFields: (keyof Movie)[] = [
+        'title',
+        'year',
+        'genre',
+        'rating',
+        'imgSource',
+        'description',
+        'director',
+        'actors'
+    ];
 
+    const isValid = requiredFields.every(key =>
+        req.body[key] !== undefined &&
+        req.body[key] !== null &&
+        req.body[key] !== ''
+    );
+
+    if(isValid){
             actors = req.body.actors.replaceAll("'","\"");
             actors[0] = "'";
             actors[actors.length] = "'";
@@ -403,7 +388,6 @@ app.post("/addMovie", verifyToken, async (req,res)=>{
         }
     
         const session = driver.session();
-        //proveri da li postoji film sa ovim imenom
     const matchResult = await session.run(`match (m:Movie {title: '${title}'}) return m;`);
     if(matchResult.records.length !== 0){
         res.status(409).send({message: "Movie with that title already exists"});
@@ -445,6 +429,6 @@ function verifyToken(req, res, next) {
     }
 };
 
-app.listen(port,() => {
-    console.log("Listening on " + port);
+app.listen(process.env.LISTENING_PORT, '0.0.0.0',() => {
+    console.log("Listening on " + process.env.LISTENING_PORT);
 })
