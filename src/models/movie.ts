@@ -9,4 +9,17 @@ export interface movie{
 
     director: string,
     actors: Array<string>
-}
+};
+
+export const movieTemplate: movie = {
+    id: '',
+    title: '',
+    year: '',
+    genre: '',
+    rating: '',
+    imgSource: '',
+    description: '',
+
+    director: '',
+    actors: []
+};

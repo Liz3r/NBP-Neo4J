@@ -57,14 +57,14 @@ function Main({loggedUsername, resetLoggedUsername, setIsLoggedIn}: {loggedUsern
         }
     }
 
-    function getWithActor(director: string | undefined){
-        if(director){
+    function getWithActor(actor: string | undefined){
+        if(actor){
             const movies: Array<movie> = [];
-            getMoviesWithActor(director)?.then(data=>{
+            getMoviesWithActor(actor)?.then(data=>{
                 if(data)
-                data.forEach((m: movie) => {
-                    movies.push(m);
-                });
+                    data.forEach((m: movie) => {
+                        movies.push(m);
+                    });
                 allowScroll();
                 setMovieDetails(null);
                 setMoviesList(movies);
@@ -93,6 +93,14 @@ function Main({loggedUsername, resetLoggedUsername, setIsLoggedIn}: {loggedUsern
                 setMoviesList(movies);
             });
     }
+
+    useEffect(() => {
+        const lst = moviesList?.reduce<Array<string>>((acc, m) => {
+            acc.push(m.title);
+            return acc;
+        }, []);
+        console.log("titles: ", lst);
+    }, [moviesList])
 
     function logout(){
         document.cookie = `jwt=;username=;expires=${new Date(0).toUTCString()}; path=/;`;

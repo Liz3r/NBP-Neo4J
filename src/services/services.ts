@@ -1,27 +1,43 @@
-import { User } from "../models/User";
 import { movie } from "../models/movie";
 
 export function registerUser(username: string | undefined, email: string | undefined, password: string | undefined):Promise<Response>{
     
-    return fetch(`${process.env.REACT_APP_SERVER_URL}/register/${username}/${email}/${password}`, {
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/register`, {
         method: 'POST',
-        credentials: 'include'
+        credentials: 'include',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            username,
+            email,
+            password
+        })
     });
         
 }
 
 export function loginUser( email: string | undefined, password: string | undefined):Promise<Response>{
 
-    return fetch(`${process.env.REACT_APP_SERVER_URL}/login/${email}/${password}`, {
-        method: 'GET',
-        credentials: 'include'
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            email,
+            password
+        })
     });
         
 }
 
-export function addMovie(movieObj: movie){
+export function addMovies(movieObj: movie[]){
 
-    return fetch(`${process.env.REACT_APP_SERVER_URL}/addMovie`, {
+    return fetch(`${process.env.REACT_APP_SERVER_URL}/addMovies`, {
         headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json'
@@ -57,9 +73,17 @@ export function getMovieDetails(id: string){
 
 export function rateMovie(id: string, rating: number){
     if(id !== ''){
-        return fetch(`${process.env.REACT_APP_SERVER_URL}/rateMovie/${id}/${rating}`, {
+        return fetch(`${process.env.REACT_APP_SERVER_URL}/rateMovie`, {
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
             method: 'PUT',
-            credentials: "include"
+            credentials: "include",
+            body: JSON.stringify({
+                movieId: id,
+                rating
+            })
             }).then(res=>{
             if(res.ok){
                 return res.json();

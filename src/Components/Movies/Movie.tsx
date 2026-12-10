@@ -1,4 +1,3 @@
-import React, { useEffect, useState } from "react";
 import './Movie.css';
 import { movie } from "../../models/movie";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -12,7 +11,7 @@ function Movies({ movie, setMovieDetails }: { movie:movie, setMovieDetails: (md:
         
         getMovieDetails(id).then((data:{movie: movie, userRated: boolean, userRating: number})=>{
 
-            const requiredMovieFields: (keyof Movie)[] = [
+            const requiredMovieFields: (keyof movie)[] = [
                 'id',
                 'title',
                 'year',
