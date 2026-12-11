@@ -1,5 +1,5 @@
 import driver from '../Configure/ConfigureDB';
-import { toMovie } from '../Mapping/movieMapper';
+import { toMovie, toMovieDetails } from '../Mapping/movieMapper';
 
 
 export async function configureConstraints(session) {
@@ -179,4 +179,30 @@ export async function addMovie(session, data, writeMovieId){
         success: false, 
         message: 'Error while adding movie'
     }; 
+}
+
+export async function getMovieDetails(userId, movieId) {
+    
+    const session = driver.session();
+
+    try {
+        const query = `
+            match (d:Director)<-[db:DIRECTED_BY]-(m:Movie)-[ha:HAS_ACTOR]->(a:Actor) 
+            where elementId(m)=$movieId
+            with d,db,m,ha,a
+            optional match (u:User)-[r:RATED]->(m)
+            where elementId(u)=$userId
+            return m as movie, collect(a) as actorsList, d as director, r.rating as rating;
+        `
+        const result = await session.run(query, {movieId, userId});
+    
+        if(result.records.length < 1)
+            return null
+
+        const movieDetails = toMovieDetails(result.records[0]);
+        res.status(200).send(movieDetails);
+        
+    } finally {
+        await session.close();
+    }
 }

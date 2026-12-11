@@ -60,7 +60,9 @@ function MovieDetailsDialog(
                     </div>
                     <div className="actors-div">
                         <span>Actors: </span>
-                        {movieDetails?.movie.actors.map((actorName, index) => <div className="name-div" key={index} onClick={()=>getWithActor(actorName)}>{actorName}</div>)}
+                        {movieDetails?.movie.actors.map((actorName, index) => 
+                            <div className="name-div" key={index} onClick={()=>getWithActor(actorName)}>{actorName}</div>
+                            )}
                     </div>
                 </div>
             </div>
