@@ -328,7 +328,7 @@ app.get("/getMovies", verifyToken, async (req,res)=>{
     const session = driver.session();
 
     try {
-        const result = await session.run("match (m:Movie) return m;");
+        const result = await session.run("match (m:Movie) limit 25 return m;");
     
         if(result.records[0] && result.records[0].get(0) == undefined){
             res.send(404).send({message: 'error: no movies found'});
@@ -444,6 +444,15 @@ async function addMovies(movies){
 
 async function addMovie(session, data, writeMovieId){
 
+    const isValid = isValidMovieData(data)
+    if(!isValid){
+        return {
+            title: data.title,
+            success: false, 
+            message: "invalid data",
+        };
+    }
+    
     const query = 
         `merge (m:Movie { title: $title, year: $year, genre: $genre })
         set m.rating=$rating,
@@ -457,15 +466,6 @@ async function addMovie(session, data, writeMovieId){
             merge (m)-[:HAS_ACTOR]->(a)
             merge (a)-[:ACTED_IN]->(m)
         return distinct m;`;
-        
-    const isValid = isValidMovieData(data)
-    if(!isValid){
-        return {
-            title: data.title,
-            success: false, 
-            message: "invalid data",
-        };
-    }
 
     try{
 

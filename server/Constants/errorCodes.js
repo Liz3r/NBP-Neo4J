@@ -1,0 +1,10 @@
+
+
+const errorCodes = {
+    MISSING_FIELDS: 'MISSING_FIELDS',
+    USER_ALREADY_EXISTS: 'USER_ALREADY_EXISTS',
+    USER_NOT_FOUND: 'USER_NOT_FOUND',
+    WRONG_PASSWORD: 'WRONG_PASSWORD'
+}
+
+export default errorCodes
