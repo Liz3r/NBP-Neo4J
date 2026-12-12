@@ -1,5 +1,6 @@
-import driver from '../Configure/ConfigureDB';
-import { toMovie, toMovieDetails } from '../Mapping/movieMapper';
+import driver from '../Configure/ConfigureDB.js';
+import errorCodes from '../Constants/errorCodes.js';
+import { toMovie, toMovieDetails } from '../Mapping/movieMapper.js';
 
 
 export async function configureConstraints(session) {
@@ -197,10 +198,20 @@ export async function getMovieDetails(userId, movieId) {
         const result = await session.run(query, {movieId, userId});
     
         if(result.records.length < 1)
-            return null
+            return {
+                success: false,
+                error: {
+                    code: errorCodes.NO_DATA_FOUND,
+                    message: 'No data found.'
+                }
+            }
 
         const movieDetails = toMovieDetails(result.records[0]);
-        res.status(200).send(movieDetails);
+
+        return {
+            success: true,
+            data: movieDetails
+        }
         
     } finally {
         await session.close();

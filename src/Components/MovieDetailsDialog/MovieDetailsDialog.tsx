@@ -4,12 +4,13 @@ import './MovieDetailsDialog.css';
 import { faStar, faStarHalf } from "@fortawesome/free-solid-svg-icons";
 import React, { useEffect, useRef, useState } from "react";
 import { rateMovie } from "../../services/services";
+import { MovieDetails } from "../../models/MovieDetails";
 
 
 function MovieDetailsDialog(
     { movieDetails, resetMovieDetails, getDirectedBy, getWithActor }: 
     { 
-    movieDetails: null | {movie: movie, userRated: boolean, userRating: number}, 
+    movieDetails: null | MovieDetails, 
     resetMovieDetails: () => void,
     getDirectedBy: (director: string | undefined) => void,
     getWithActor: (actor: string | undefined) => void
@@ -18,7 +19,7 @@ function MovieDetailsDialog(
     const [ checked, setChecked ] = useState<number>(0);
 
     useEffect(()=>{
-        setChecked(movieDetails?.userRated? (movieDetails.userRating*2) : 0);
+        setChecked(movieDetails?.userRating? (movieDetails.userRating*2) : 0);
     },[])
 
     const numHalfStars = 20;
@@ -27,11 +28,12 @@ function MovieDetailsDialog(
         const selectedValue = Number(checked)/2;
         
         if(((selectedValue % 0.5) !== 0) || selectedValue > 20 || selectedValue < 1){
-            console.log('Postavljena vrednost nije validna');
+            resetMovieDetails();
+            console.log('Invalid value');
             return;
         }
 
-        rateMovie(movieDetails? movieDetails?.movie.id: '', selectedValue)?.then(data=>{
+        rateMovie(movieDetails? movieDetails?.id: '', selectedValue)?.then(data=>{
             if(data){
                 console.log("Rating added");
                 resetMovieDetails();
@@ -46,21 +48,21 @@ function MovieDetailsDialog(
             <div className="cancel-button" onClick={resetMovieDetails}></div>
             <div className="details-div">
                 <div className="img-rating-div">
-                    <img className="movie-details-img" src={movieDetails?.movie.imgSource} alt={movieDetails?.movie.title}/>
-                    <span className="imdbr">IMDb rating: <b>{movieDetails?.movie.rating+"/10"}</b></span>
+                    <img className="movie-details-img" src={movieDetails?.imgSource} alt={movieDetails?.title}/>
+                    <span className="imdbr">IMDb rating: <b>{movieDetails?.rating+"/10"}</b></span>
                 </div>
                 <div className="title-desc-cast-div">
-                    <h1 className="details-title">{movieDetails?.movie.title}</h1>
-                    <h2 className="details-year">{movieDetails?.movie.year}</h2>
-                    <h2 className="details-genre">{movieDetails?.movie.genre}</h2>
-                    <p className="details-desc">{movieDetails?.movie.description}</p>
+                    <h1 className="details-title">{movieDetails?.title}</h1>
+                    <h2 className="details-year">{movieDetails?.year}</h2>
+                    <h2 className="details-genre">{movieDetails?.genre}</h2>
+                    <p className="details-desc">{movieDetails?.description}</p>
                     <div className="director-div">
                         <span>Directed by: </span>
-                        <div className="name-div" onClick={()=>getDirectedBy(movieDetails?.movie.director)}>{movieDetails?.movie.director}</div>
+                        <div className="name-div" onClick={()=>getDirectedBy(movieDetails?.director)}>{movieDetails?.director}</div>
                     </div>
                     <div className="actors-div">
                         <span>Actors: </span>
-                        {movieDetails?.movie.actors.map((actorName, index) => 
+                        {movieDetails?.actors.map((actorName, index) => 
                             <div className="name-div" key={index} onClick={()=>getWithActor(actorName)}>{actorName}</div>
                             )}
                     </div>

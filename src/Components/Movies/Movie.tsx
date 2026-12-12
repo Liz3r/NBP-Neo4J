@@ -3,15 +3,16 @@ import { movie } from "../../models/movie";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
 import { getMovieDetails } from "../../services/services";
+import { MovieDetails } from '../../models/MovieDetails';
 
 
-function Movies({ movie, setMovieDetails }: { movie:movie, setMovieDetails: (md: null | {movie: movie, userRated: boolean, userRating: number}) => void}){
+function Movies({ movie, setMovieDetails }: { movie:movie, setMovieDetails: (md: null | MovieDetails) => void}){
     
     function showDetails(id: string){
         
-        getMovieDetails(id).then((data:{movie: movie, userRated: boolean, userRating: number})=>{
+        getMovieDetails(id).then((data:MovieDetails)=>{
 
-            const requiredMovieFields: (keyof movie)[] = [
+            const requiredMovieFields: (keyof MovieDetails)[] = [
                 'id',
                 'title',
                 'year',
@@ -23,12 +24,11 @@ function Movies({ movie, setMovieDetails }: { movie:movie, setMovieDetails: (md:
 
             const isValid =
                 requiredMovieFields.every(key =>
-                    key in data.movie &&
-                    data.movie[key] !== undefined &&
-                    data.movie[key] !== null &&
-                    data.movie[key] !== ''
-                ) &&
-                'userRated' in data;
+                    key in data &&
+                    data[key] !== undefined &&
+                    data[key] !== null &&
+                    data[key] !== ''
+                );
 
             if(isValid)
             {

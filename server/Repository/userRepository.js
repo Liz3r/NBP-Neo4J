@@ -1,5 +1,5 @@
-import driver from '../Configure/ConfigureDB';
-import { toUser } from '../Mapping/userMapper';
+import driver from '../Configure/ConfigureDB.js';
+import { toUser } from '../Mapping/userMapper.js';
 
 
 export async function registerUser(username, email, passwordHash){

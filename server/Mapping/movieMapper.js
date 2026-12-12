@@ -9,14 +9,14 @@ export const toMovie = function(record){
 export const toMovieDetails = function(record){
     const movie = record.get('movie');
     const rating = record.get('rating');
-    const actors = record.get('actors');
+    const actors = record.get('actorsList');
     const director = record.get('director');
 
     const movieDetails = {
         id: movie.elementId,
         ...movie.properties,
-        director,
-        actors,
+        director: director.properties.name,
+        actors: actors.map((actor) => actor.properties.name),
         userRating: rating? rating : 0
     }
 

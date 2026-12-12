@@ -1,5 +1,5 @@
-import * as userRepo from '../Repository/userRepository';
-import errorCodes from '../Constants/errorCodes';
+import * as userRepo from '../Repository/userRepository.js';
+import errorCodes from '../Constants/errorCodes.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken'
 import { Neo4jError } from 'neo4j-driver';
@@ -10,7 +10,7 @@ export async function register(username, email, password){
     const passwordHash = await bcrypt.hash(password, 10);
     
     try {
-        const user = userRepo.registerUser(username, email, passwordHash)
+        const user = await userRepo.registerUser(username, email, passwordHash);
     
         if(user){
             return {
@@ -36,7 +36,7 @@ export async function register(username, email, password){
 
 export async function login(email, password){
     
-    const user = userRepo.getUser(email);
+    const user = await userRepo.getUser(email);
     if(user === null || user === undefined){
         return {
             success: false,
@@ -63,8 +63,8 @@ export async function login(email, password){
     return {
         success: true,
         data: {
-            user,
-            token
+            user: user,
+            token: token
         }
     }
 }

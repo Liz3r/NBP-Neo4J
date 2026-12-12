@@ -8,13 +8,14 @@ import { movie } from "../../models/movie";
 import { getMovies, getMoviesByDirector, getMoviesWithActor, getRecommendedMovies, searchMovies } from "../../services/services";
 import Movie from "../Movies/Movie";
 import useScrollBlock from "../../scrollBlock";
+import { MovieDetails } from "../../models/MovieDetails";
 
 
 function Main({loggedUsername, resetLoggedUsername, setIsLoggedIn}: {loggedUsername: string, resetLoggedUsername: ()=>void, setIsLoggedIn: (logged:boolean) => void}){
 
 
     const [ addMovieDialogActive, setAddMovieDialogActive ] = useState<boolean>(false);
-    const [ movieDetails, setMovieDetails ] = useState<null | {movie: movie, userRated: boolean, userRating: number}>(null);
+    const [ movieDetails, setMovieDetails ] = useState<null | MovieDetails>(null);
     const [ moviesList, setMoviesList ] = useState<Array<movie> | null>(null);
 
     
@@ -147,8 +148,7 @@ function Main({loggedUsername, resetLoggedUsername, setIsLoggedIn}: {loggedUsern
 
         <div className='movies-div'>
             {moviesList?.map((m) => 
-                <Movie movie={m} setMovieDetails={
-                    (md: null | {movie: movie, userRated: boolean, userRating: number})=>{
+                <Movie movie={m} setMovieDetails={(md: null | MovieDetails)=>{
                         window.scrollTo(0,0);
                         blockScroll();
                         setMovieDetails(md);

@@ -1,4 +1,6 @@
-function verifyToken(req, res, next) {
+import jwt from 'jsonwebtoken';
+
+export function verifyToken(req, res, next) {
 
     const token = req.cookies['jwt'];
     if (!token) return res.status(401).send({ error: 'Access denied' });
@@ -7,10 +9,8 @@ function verifyToken(req, res, next) {
         req.userId = decoded.userId;
         next();
     }catch (error) {
+        console.log(error);
         res.status(401).send({ error: 'Invalid token' });
     }
 };
 
-module.exports = {
-    verifyToken
-}
